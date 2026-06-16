@@ -1,0 +1,79 @@
+# Sentinel non-secret configuration.
+# Secrets live in .env. This file is safe to check in.
+
+timezone: America/Chicago   # hardcoded by spec; do not change unless you've moved
+
+# Reminder cadence — hours before due_at when each reminder fires.
+# 168 = 7 days, 72 = 3 days, 24 = 1 day, 2 = 2 hours.
+# morning_of_hour fires at the given local hour the day the item is due.
+reminders:
+  offsets_hours: [168, 72, 24, 2]
+  morning_of_hour: 7
+  tiers:
+    # Each offset maps to a tier: 1=gentle, 2=urgent, 3=callout.
+    # Keys are offset-hours as strings; "morning_of" is the 7am day-of slot.
+    "168": 1
+    "72": 1
+    "24": 2
+    morning_of: 2
+    "2": 3
+  ack_code_length: 3
+
+# Channels configured per tier. pushover = quiet push, telegram = conversational
+# (LLM agent on inbound), twilio = SMS (currently disabled pending A2P 10DLC).
+channels:
+  tier_1: [pushover]
+  tier_2: [pushover, telegram]
+  tier_3: [pushover, telegram]
+  # Tier 3 uses Pushover priority 1 (bypass quiet hours on device).
+  # Phase 3 will add tier 4 (emergency priority 2).
+  # When SMS A2P clears, add 'twilio' to tier_2/tier_3.
+
+# Quiet hours suppress SMS only. Pushover still fires (user-side priority handles wake).
+# Outside this window, tone stays blunt regardless.
+quiet_hours:
+  start: "23:00"
+  end: "07:00"
+
+# LLM provider for syllabus parsing. Swap without code changes.
+llm:
+  provider: anthropic           # anthropic | openai | gemini | local (future)
+  model: claude-sonnet-4-6      # Sonnet 4.6 stable as of 2026-04
+  max_tokens: 4096
+
+# Canvas sync scope.
+canvas:
+  # future-only: pull courses whose term end_at is in the future or unset.
+  # all-active: also include courses with no end date set.
+  term_scope: future-only
+  # User preference from 2026-04-24: Spring 2026 is finished; target Summer/Fall.
+
+# Study-block scheduling (Phase 2).
+study_blocks:
+  allow_weekend: true
+  default_hours_per_exam: 12
+  min_block_minutes: 45
+  max_block_minutes: 120
+  buffer_minutes: 15        # gap kept on either side of any commitment/class
+  exam_weight: 3.0          # exams pull more allocation than assignments
+  assignment_weight: 1.0
+  horizon_days: 14          # how far ahead to plan
+  daily_window_start: "08:00"   # earliest local time a study block may start
+  daily_window_end: "22:00"     # latest local time a study block may end
+
+# Prayer times (5 daily). Local computation via Aladhan API, cached to DB.
+prayer:
+  enabled: true
+  lat: 0.0000              # <your city, ST>
+  lon: 0.0000
+  method: 2                 # 2=ISNA, 15=MoonsightingCommittee, 3=MWL, etc.
+  madhab: 0                 # 0=Shafi/standard, 1=Hanafi (later Asr)
+  before_minutes: 15        # tier-1 heads up
+  after_minutes: 15         # tier-2 follow-up: "did you pray?"
+  block_calendar: true      # treat prayer slots as fixed commitments for study scheduler
+  fetch_days_ahead: 14      # rolling window cached locally
+
+# Self-monitoring.
+self_monitor:
+  canvas_sync_stale_hours: 24
+  health_check_time: "06:45"

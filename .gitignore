@@ -1,0 +1,42 @@
+# env + secrets
+.env
+.env.local
+
+# python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.python-version
+*.egg-info/
+dist/
+build/
+
+# data
+data/sentinel.db
+data/sentinel.db-journal
+data/sentinel.db-wal
+data/sentinel.db-shm
+data/syllabi/*
+!data/syllabi/.gitkeep
+
+# tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# os
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/
+.idea/
+*.swp
+.claude/
+Sentinel.app/
+data/syllabi/
+data/*.log
